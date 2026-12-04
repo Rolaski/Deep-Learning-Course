@@ -34,3 +34,17 @@ Plots and results are saved to `outputs/lab01/task01/`, etc.
 
 The original mini-batch `lr=0.05` diverges on the full dataset. Results preserve
 that observation and add a comparison using a conservative training-data bound.
+
+Labs 02–04 use the same console menu (tasks 1–6, 7 extra task, 8 all, 0 exit):
+
+```bash
+.local/venv/bin/python -m deep_learning_course.lab02   # perceptron, MLP, NumPy/Keras/PyTorch
+.local/venv/bin/python -m deep_learning_course.lab03   # Keras: classification, regression, regularization
+.local/venv/bin/python -m deep_learning_course.lab04   # CNN, ResNet, transfer learning
+```
+
+In PyCharm use the run configurations `Lab 02`–`Lab 04` (and `(szybko)` variants with
+`--fast`), or run `src/deep_learning_course/labXX/__main__.py`. `--fast` writes to
+`outputs/labXX-fast/`. Keras datasets and MobileNetV2 weights are cached in `data/keras/`.
+Lab 04 tasks 5 and 7 reuse the models saved by task 3 (trained automatically if missing);
+the final table of task 6 reads the results of tasks 3 and 4.
