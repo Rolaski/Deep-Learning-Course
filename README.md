@@ -9,7 +9,8 @@ Python 3.12, Ubuntu on WSL2, NVIDIA GPU, PyCharm Pro.
 - [5. Lab 02: perceptron and MLP](#5-lab-02-perceptron-and-mlp)
 - [6. Lab 03: training networks in Keras](#6-lab-03-training-networks-in-keras)
 - [7. Lab 04: CNN and transfer learning](#7-lab-04-cnn-and-transfer-learning)
-- [8. Tests](#8-tests)
+- [8. Lab 05: tabular data in PyTorch](#8-lab-05-tabular-data-in-pytorch)
+- [9. Tests](#9-tests)
 
 ## 1. Setup
 
@@ -79,7 +80,7 @@ run the file `src/deep_learning_course/labXX/__main__.py`.
 
 ### Recommended order
 
-Run the labs in order: 01 → 02 → 03 → 04. Inside a lab, option 8 runs all tasks in order.
+Run the labs in order: 01 → 02 → 03 → 04 → 05. Inside a lab, option 8 runs all tasks in order.
 For a first check, use `--fast`, then run the full mode for the report.
 
 ## 4. Lab 01: tensors and gradient descent
@@ -169,7 +170,31 @@ For a first check, use `--fast`, then run the full mode for the report.
 - TensorFlow convolutions on Ampere GPUs use TF32, so the manual convolution in task 1
   is checked against a CPU reference.
 
-## 8. Tests
+## 8. Lab 05: tabular data in PyTorch
+
+```bash
+.local/venv/bin/python -m deep_learning_course.lab05
+```
+
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | `Dataset`, `DataLoader`, MLP training loop, early stopping, saved weights and scaler | 1.1, 2.1 |
+| 2 | LogReg, random forest and HistGB baselines, decision threshold, Platt calibration | 3.1, 3.2 |
+| 3 | California Housing regression, residual analysis | 4.1 |
+| 4 | data leakage: scaler, feature selection, oversampling, target proxy, patient groups | 5.1, 5.2 |
+| 5 | cross-validation, Nadeau-Bengio intervals, bootstrap, MLP vs LogReg | 6.1 |
+| 6 | permutation importance, random search | 7.1, 8.1 |
+| 7 | extra: nested cross-validation on pure noise | extra |
+
+- Data: Breast Cancer Wisconsin (included in scikit-learn, recoded so that 1 = malignant),
+  California Housing (`data/`), synthetic data.
+- Results: `outputs/lab05/`, fast mode `outputs/lab05-fast/`.
+- Full mode on an RTX 4050 Laptop: about 15 min.
+- The tasks are independent: tasks 2 and 5 retrain the small network of task 1 in a few seconds.
+- The test set is used only for final reports. Epochs, thresholds, calibration, and hyperparameters
+  are selected on validation data or with cross-validation.
+
+## 9. Tests
 
 ```bash
 .local/venv/bin/python -m unittest discover -s tests -v
