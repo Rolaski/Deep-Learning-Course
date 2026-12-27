@@ -12,7 +12,8 @@ Python 3.12, Ubuntu on WSL2, NVIDIA GPU, PyCharm Pro.
 - [8. Lab 05: tabular data in PyTorch](#8-lab-05-tabular-data-in-pytorch)
 - [9. Lab 06: dimensionality reduction and autoencoders](#9-lab-06-dimensionality-reduction-and-autoencoders)
 - [10. Lab 07: VAE and GAN](#10-lab-07-vae-and-gan)
-- [11. Tests](#11-tests)
+- [11. Written answers and report material](#11-written-answers-and-report-material)
+- [12. Tests](#12-tests)
 
 ## 1. Setup
 
@@ -42,6 +43,7 @@ choose `/mnt/d/Github/Deep-Learning-Course/.local/venv/bin/python`.
 | `Lessons/` | original notebooks (local only) |
 | `data/` | datasets; Keras datasets and pretrained weights in `data/keras/` |
 | `outputs/labXX/taskYY/` | plots, `results.json`, saved models |
+| `docs/` | answers to the control questions, results for the report (in Polish) |
 | `tests/` | unit tests |
 
 ## 3. How to run a lab
@@ -57,7 +59,7 @@ All labs work the same way. Each lab opens a console menu:
 
 ### From PyCharm
 
-1. Choose a run configuration in the toolbar: `Lab 01` … `Lab 04`,
+1. Choose a run configuration in the toolbar: `Lab 0X`,
    or `Lab 0X (szybko)` for the fast mode.
 2. Click **Run** and type the task number in the Run window.
 
@@ -91,15 +93,15 @@ For a first check, use `--fast`, then run the full mode for the report.
 .local/venv/bin/python -m deep_learning_course.lab01
 ```
 
-| Task | Content |
-|---|---|
-| 1 | tensors and vectorization, CPU vs GPU |
-| 2 | gradients and autograd, gradient check |
-| 3 | linear regression with gradient descent |
-| 4 | learning rate and stability threshold |
-| 5 | mini-batches and SGD |
-| 6 | polynomials and regularization |
-| 7 | extra: Rosenbrock function |
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | tensors and vectorization, CPU vs GPU | 1.1, 1.2 |
+| 2 | gradients and autograd, gradient check | 2.1, 2.2 |
+| 3 | linear regression with gradient descent | 3.1, 3.2 |
+| 4 | learning rate and stability threshold | 4.1 |
+| 5 | mini-batches and SGD | 5.1 |
+| 6 | polynomials and regularization | 6.1, 6.2 |
+| 7 | extra: Rosenbrock function | extra |
 
 - Data: California Housing (`data/`).
 - Results: `outputs/lab01/` (also with `--fast`).
@@ -112,15 +114,15 @@ For a first check, use `--fast`, then run the full mode for the report.
 .local/venv/bin/python -m deep_learning_course.lab02
 ```
 
-| Task | Content |
-|---|---|
-| 1 | Rosenblatt perceptron, failure on XOR |
-| 2 | activation derivatives vs autograd, vanishing gradient |
-| 3 | MLP from scratch: backpropagation and gradient check |
-| 4 | Keras MLP: Sequential and Functional API, parameter counts |
-| 5 | the same MLP in PyTorch: training loop |
-| 6 | network capacity: 3x3 grid of depths and widths |
-| 7 | extra: NumPy MLP on the spiral dataset |
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | Rosenblatt perceptron, failure on XOR | 1.1, 1.2 |
+| 2 | activation derivatives vs autograd, vanishing gradient | 2.1, 2.2 |
+| 3 | MLP from scratch: backpropagation and gradient check | 3.1, 3.2 |
+| 4 | Keras MLP: Sequential and Functional API, parameter counts | 4.1, 4.2 |
+| 5 | the same MLP in PyTorch: training loop | 5.1 |
+| 6 | network capacity: 3x3 grid of depths and widths | 6.1 |
+| 7 | extra: NumPy MLP on the spiral dataset | extra |
 
 - Data: generated in code (no downloads).
 - Results: `outputs/lab02/`, fast mode `outputs/lab02-fast/`.
@@ -132,20 +134,26 @@ For a first check, use `--fast`, then run the full mode for the report.
 .local/venv/bin/python -m deep_learning_course.lab03
 ```
 
-| Task | Content |
-|---|---|
-| 1 | Fashion-MNIST MLP, confusion matrix, error analysis |
-| 2 | California Housing regression vs mean and linear baselines |
-| 3 | callbacks: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau |
-| 4 | optimizers and Adam learning rate |
-| 5 | overfitting: Dropout, L2, BatchNorm |
-| 6 | saving and loading models, resuming training |
-| 7 | extra: custom callback and CosineDecay |
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | Fashion-MNIST MLP, confusion matrix, error analysis | 1.1, 1.2 |
+| 2 | California Housing regression vs mean and linear baselines | 2.1, 2.2 |
+| 3 | callbacks: EarlyStopping, ModelCheckpoint, ReduceLROnPlateau | 3.1 |
+| 4 | optimizers and Adam learning rate | 4.1, 4.2 |
+| 5 | overfitting: Dropout, L2, BatchNorm | 5.1, 5.2 |
+| 6 | saving and loading models, resuming training | 6.1 |
+| 7 | extra: custom callback and CosineDecay | extra |
 
 - Data: Fashion-MNIST (downloaded on first run), California Housing.
 - Results: `outputs/lab03/`, fast mode `outputs/lab03-fast/`.
 - Task 3 compares its test MAE with task 2 when task 2 results exist.
 - Full mode on an RTX 3060: about 16 min.
+- Two results differ from what the notebook suggests (three random seeds each):
+  - task 3: early stopping ends the training for one seed (epoch 62), the other two use all 200 epochs.
+    `ReduceLROnPlateau` lowers the learning rate to 1e-5, the validation loss keeps improving in the
+    third decimal place, and `min_delta=0` counts every improvement,
+  - task 5: L2 limits the growth of the validation loss, but hardly reduces the train-validation accuracy
+    gap (0.180 vs 0.186 without regularization; Dropout: 0.105).
 
 ## 7. Lab 04: CNN and transfer learning
 
@@ -153,15 +161,15 @@ For a first check, use `--fast`, then run the full mode for the report.
 .local/venv/bin/python -m deep_learning_course.lab04
 ```
 
-| Task | Content |
-|---|---|
-| 1 | convolution by hand, Sobel filters, shapes and parameters |
-| 2 | CNN vs MLP on Fashion-MNIST |
-| 3 | CIFAR-10: baseline CNN and CNN with BatchNorm, Dropout, augmentation |
-| 4 | residual blocks and mini-ResNet |
-| 5 | first-layer filters, shallow vs deep feature maps |
-| 6 | transfer learning with MobileNetV2, confusion matrix, final table |
-| 7 | extra: Grad-CAM |
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | convolution by hand, Sobel filters, shapes and parameters | 1.1, 1.2 |
+| 2 | CNN vs MLP on Fashion-MNIST | 2.1 |
+| 3 | CIFAR-10: baseline CNN and CNN with BatchNorm, Dropout, augmentation | 3.1 |
+| 4 | residual blocks and mini-ResNet | 4.1 |
+| 5 | first-layer filters, shallow vs deep feature maps | 5.1 |
+| 6 | transfer learning with MobileNetV2, confusion matrix, final table | 6.1, 6.2, 6.3 |
+| 7 | extra: Grad-CAM | extra |
 
 - Data: Fashion-MNIST, CIFAR-10 (170 MB) and MobileNetV2 weights, downloaded on first run.
 - Results: `outputs/lab04/`, fast mode `outputs/lab04-fast/`.
@@ -169,6 +177,11 @@ For a first check, use `--fast`, then run the full mode for the report.
 - Task dependencies:
   - tasks 5 and 7 load the models saved by task 3 (trained automatically if missing),
   - the final table of task 6 reads the results of tasks 3 and 4.
+- The CNN of task 2 is close to the 0.91 expected in the notebook: test accuracy 0.9097 in the
+  main run and 0.9115, 0.9161 and 0.9175 in three repetitions.
+- The mini-ResNet of task 4 reaches 0.785 in the main run, below the expected 0.80, and 0.801 ± 0.017 over
+  three seeds. With `CosineDecay` instead of `ReduceLROnPlateau` it reaches 0.817 ± 0.003 (separate
+  experiment, described in `docs/sprawozdanie_materialy.md`).
 - TensorFlow convolutions on Ampere GPUs use TF32, so the manual convolution in task 1
   is checked against a CPU reference.
 
@@ -247,7 +260,14 @@ For a first check, use `--fast`, then run the full mode for the report.
 - The PyTorch GAN trains for 10 epochs and the Keras GAN for 30, as in the notebook, so their
   FID-lite values do not compare the frameworks.
 
-## 11. Tests
+## 11. Written answers and report material
+
+- [`docs/pytania_kontrolne.md`](docs/pytania_kontrolne.md): answers to the control questions of all seven labs.
+- [`docs/sprawozdanie_materialy.md`](docs/sprawozdanie_materialy.md): results of Labs 03–07 required in
+  "Do sprawozdania końcowego": tables, plots, hypotheses, interpretation. The mini-project is not included.
+- Conclusions of single tasks are computed from the results, printed, and saved in `results.json`.
+
+## 12. Tests
 
 ```bash
 .local/venv/bin/python -m unittest discover -s tests -v
