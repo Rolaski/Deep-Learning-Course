@@ -82,9 +82,18 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     save(output, "largest_errors", show)
     # Mean error per digit shows which normal classes are confused with anomalies.
     by_digit = {int(d): float(errors[data.y_test == d].mean()) for d in np.unique(data.y_test)}
+    auc_by_digit = {d: float(roc_auc_score(truth[pair], errors[pair])) for d in by_digit if d != ANOMALY
+                    for pair in [truth | (data.y_test == d)]}
+    easiest, hardest = max(auc_by_digit, key=auc_by_digit.get), min(auc_by_digit, key=auc_by_digit.get)
+    conclusion = (f"AUC {scores['roc_auc']:.2f}: {ANOMALY} najłatwiej odróżnić od cyfry {easiest} "
+                  f"(AUC {auc_by_digit[easiest]:.2f}), a najtrudniej od {hardest} ({auc_by_digit[hardest]:.2f}). "
+                  f"Błąd rekonstrukcji mierzy też złożoność obrazu, więc AUC poniżej 0.5 oznacza, że model gorzej "
+                  f"odtwarza znaną cyfrę niż anomalię.")
+    print(conclusion)
     return {
         "anomaly": ANOMALY, **scores, "auc_better_than_chance": scores["roc_auc"] > 0.5,
-        "mean_error_by_digit": by_digit, "largest_error_labels": [int(data.y_test[i]) for i in top],
+        "mean_error_by_digit": by_digit, "auc_against_digit": auc_by_digit, "conclusion": conclusion,
+        "largest_error_labels": [int(data.y_test[i]) for i in top],
         "threshold_note": "Próg wyznaczono wyłącznie na odłożonych cyfrach normalnych (oczekiwane ok. 5% fałszywych "
                           "alarmów); użycie przykładów anomalii lub testu do wyboru progu byłoby wyciekiem.",
     }

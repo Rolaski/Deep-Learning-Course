@@ -73,8 +73,14 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     scatter_2d(embedded, y[:count], "t-SNE latentu AE 32 (tylko wizualizacja)", ax)
     save(output, "tsne_ae32", show)
     best = next(iter(table))
+    gain = table["AE 32"]["ARI"] - table["piksele"]["ARI"]
+    # Differences below 0.05 are comparable with the variation between random seeds.
+    conclusion = (f"Najwyższe ARI ma przestrzeń {best}. Latent AE 32 "
+                  f"{'daje wyraźnie wyższe' if gain > 0.05 else 'nie daje wyraźnie wyższego'} ARI niż piksele "
+                  f"(różnica {gain:+.3f}): autoenkoder minimalizuje błąd rekonstrukcji, a nie odległości wewnątrz klas.")
+    print(conclusion)
     return {
-        "clustering": table, "best_space_by_ari": best,
+        "clustering": table, "best_space_by_ari": best, "ari_gain_ae32_over_pixels": gain, "conclusion": conclusion,
         "ari_pixels": table["piksele"]["ARI"], "ari_ae32": table["AE 32"]["ARI"], "ari_ae2": table["AE 2"]["ARI"],
         "ae32_better_than_pixels": table["AE 32"]["ARI"] > table["piksele"]["ARI"]
         and table["AE 32"]["NMI"] > table["piksele"]["NMI"],

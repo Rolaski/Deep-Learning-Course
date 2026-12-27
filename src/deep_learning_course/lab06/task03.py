@@ -69,7 +69,9 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     save(output, "mse_vs_dimension", show)
     always_better = min(ratios) > 1
     largest_absolute, largest_relative = dims[int(np.argmax(differences))], dims[int(np.argmax(ratios))]
-    conclusion = (f"AE {'ma mniejszy błąd niż PCA dla każdego d' if always_better else 'nie zawsze ma mniejszy błąd niż PCA'}; "
+    verdict = ("odrzucona" if not always_better else "potwierdzona" if largest_relative == dims[0]
+               else "potwierdzona częściowo (przewaga nie jest największa dla najmniejszego d)")
+    conclusion = (f"Hipoteza {verdict}. AE {'ma mniejszy błąd niż PCA dla każdego d' if always_better else 'nie zawsze ma mniejszy błąd niż PCA'}; "
                   f"największa różnica bezwzględna MSE "
                   f"jest przy d = {largest_absolute}, a największa przewaga względna przy d = {largest_relative}.")
     print(conclusion)
