@@ -102,7 +102,7 @@ def train_and_save(task_dir: Path, fast: bool):
     model, monitor = build_gan(limits.gan_latent), SampleMonitor(limits.gan_latent)
     dataset = (tf.data.Dataset.from_tensor_slices(images).shuffle(len(images), seed=SEED)
                .batch(limits.gan_batch, drop_remainder=True).prefetch(tf.data.AUTOTUNE))
-    history = model.fit(dataset, epochs=limits.gan_epochs, callbacks=[monitor], verbose=2).history
+    history = model.fit(dataset, epochs=limits.gan_epochs, callbacks=[monitor], shuffle=False, verbose=2).history
     task_dir.mkdir(parents=True, exist_ok=True)
     model.generator.save(task_dir / "generator.keras")
     return model, history, monitor

@@ -103,6 +103,7 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     plt.xticks(positions, FASHION_NAMES, rotation=45, ha="right")
     plt.ylabel("udział klasy")
     plt.title("Rozkład klas według klasyfikatora")
+    plt.margins(y=0.3)  # room for the legend
     plt.legend()
     save(output, "class_distribution", show)
 

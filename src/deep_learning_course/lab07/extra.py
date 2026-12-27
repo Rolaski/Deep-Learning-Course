@@ -5,7 +5,7 @@ from pathlib import Path
 import keras
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.linalg import sqrtm
+from scipy.linalg import eigh
 
 from deep_learning_course._plots import save
 from ._shared import SEED, budget, load_fashion
@@ -18,8 +18,12 @@ def frechet_distance(a, b) -> float:
     """Distance between Gaussians fitted to two feature sets."""
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
     cov_a, cov_b = np.cov(a, rowvar=False), np.cov(b, rowvar=False)
-    root = np.real(sqrtm(cov_a @ cov_b))
-    return float(np.sum((a.mean(axis=0) - b.mean(axis=0))**2) + np.trace(cov_a + cov_b - 2 * root))
+    # tr sqrt(A B) = tr sqrt(sqrt(A) B sqrt(A)); the symmetric form is stable when inactive features
+    # make the covariances singular.
+    values, vectors = eigh(cov_a)
+    root_a = (vectors * np.sqrt(np.clip(values, 0, None))) @ vectors.T
+    trace_root = np.sqrt(np.clip(eigh(root_a @ cov_b @ root_a, eigvals_only=True), 0, None)).sum()
+    return float(np.sum((a.mean(axis=0) - b.mean(axis=0))**2) + np.trace(cov_a + cov_b) - 2 * trace_root)
 
 
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:

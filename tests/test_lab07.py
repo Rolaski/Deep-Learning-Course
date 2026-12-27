@@ -8,6 +8,7 @@ import keras
 import numpy as np
 import torch
 from keras import ops
+from scipy.linalg import sqrtm
 
 from deep_learning_course.lab07.extra import frechet_distance
 from deep_learning_course.lab07.task01 import (VAE, Sampling, kl_divergence, reconstruction_loss, vae_decoder,
@@ -69,9 +70,17 @@ class Lab07Tests(unittest.TestCase):
     def test_entropy_and_frechet_distance(self):
         self.assertAlmostEqual(normalized_entropy(np.full(10, 0.1)), 1)
         self.assertAlmostEqual(normalized_entropy(np.eye(10)[0]), 0)
-        x = np.random.default_rng(0).normal(size=(500, 4))
+        rng = np.random.default_rng(0)
+        x = rng.normal(size=(500, 4))
         self.assertAlmostEqual(frechet_distance(x, x), 0, places=5)
         self.assertAlmostEqual(frechet_distance(x, x + 2), 16, places=5)  # only the means differ: 4 * 2^2
+        y = x @ rng.normal(size=(4, 4))
+        root = np.real(sqrtm(np.cov(x, rowvar=False) @ np.cov(y, rowvar=False)))
+        expected = (np.sum((x.mean(axis=0) - y.mean(axis=0))**2)
+                    + np.trace(np.cov(x, rowvar=False) + np.cov(y, rowvar=False) - 2 * root))
+        self.assertAlmostEqual(frechet_distance(x, y), expected, places=5)
+        padded = [np.pad(features, ((0, 0), (0, 2))) for features in (x, y)]  # inactive features, singular covariance
+        self.assertAlmostEqual(frechet_distance(*padded), expected, places=5)
 
     def test_pytorch_step(self):
         torch.manual_seed(0)
