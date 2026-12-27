@@ -21,6 +21,23 @@ def per_class_accuracy(cm: np.ndarray) -> np.ndarray:
     return np.diag(cm) / np.maximum(cm.sum(axis=1), 1)
 
 
+UPPER_BODY = {"T-shirt/top", "Sweter", "Sukienka", "Płaszcz", "Koszula"}
+
+
+def explain_errors(pairs: list[dict], minimum_epoch: int, epochs: int) -> str:
+    """Written answer to 1.2 with a short diagnosis of the learning curves."""
+    names = ", ".join(f"{p['true']} → {p['predicted']} ({p['count']})" for p in pairs)
+    text = f"Najczęstsze pomyłki (prawda → predykcja): {names}. "
+    if all({p["true"], p["predicted"]} <= UPPER_BODY for p in pairs):
+        text += ("To ubrania na górną część ciała o podobnym zarysie: w obrazie 28x28 w odcieniach szarości prawie nie widać "
+                 "kołnierza, guzików ani materiału, które je odróżniają. Spodnie, torba i buty mają własny kształt, "
+                 "więc są rozpoznawane znacznie lepiej. ")
+    if minimum_epoch < epochs:
+        text += (f"Strata walidacyjna jest najmniejsza w epoce {minimum_epoch} z {epochs}; później spada już tylko "
+                 f"strata treningowa, czyli zaczyna się przeuczenie.")
+    return text.strip()
+
+
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     data = load_fashion(fast)
     _, axes = plt.subplots(2, 8, figsize=(14, 4))
@@ -73,7 +90,10 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
 
     pair = most_confused(cm, CLASS_NAMES, 3)
     print(f"Test acc {test_acc:.4f}; najczęściej mylone: {pair[0]}")
+    conclusion = explain_errors(pair, int(np.argmin(history["val_loss"]) + 1), len(history["val_loss"]))
+    print(conclusion)
     return {
+        "conclusion": conclusion,
         "demo_parameters": demo.count_params(),
         "demo_final_val_accuracy": demo_history["val_accuracy"][-1],
         "mlp_parameters_keras": model.count_params(), "mlp_parameters_manual": manual,

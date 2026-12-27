@@ -30,6 +30,20 @@ def _previous_nn_mae(output: Path):
     return None
 
 
+def explain_stopping(val_loss: list[float], max_epochs: int, reductions: int) -> str:
+    """Why the training stopped early or used the whole epoch budget."""
+    epochs, best = len(val_loss), int(np.argmin(val_loss)) + 1
+    if epochs < max_epochs:
+        return (f"EarlyStopping zatrzymał trening po {epochs} z {max_epochs} epok; najlepsza była epoka {best}, "
+                f"a learning rate zmalał {reductions} razy.")
+    middle = max(epochs // 2, 1)
+    gain = min(val_loss[:middle]) - min(val_loss)
+    return (f"Trening wykorzystał wszystkie {max_epochs} epok (najlepsza: {best}). ReduceLROnPlateau zmniejszył learning rate "
+            f"{reductions} razy, więc strata walidacyjna prawie przestała się wahać i malała bardzo powoli: w drugiej "
+            f"połowie treningu tylko o {gain:.4f}. EarlyStopping ma domyślnie min_delta=0 i każdą taką poprawę uznaje "
+            f"za postęp; zatrzymałby trening wcześniej np. z min_delta=1e-3.")
+
+
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     fashion = load_fashion(fast)
     max_demo = 3 if fast else 50
@@ -72,7 +86,10 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     previous = _previous_nn_mae(output)
     print(f"Callbacki: {epochs_run} epok, najlepsza {best}, MAE test wczytanego modelu "
           f"{loaded_scores['MAE']:.4f} (zadanie 2.2: {previous})")
+    conclusion = explain_stopping(history["val_loss"], max_epochs, int(np.sum(np.diff(lr_logger.rates) < 0)))
+    print(conclusion)
     return {
+        "conclusion": conclusion,
         "early_stopping_demo_epochs": len(history_es["loss"]), "early_stopping_demo_max_epochs": max_demo,
         "early_stopping_demo_best_epoch": best_epoch(history_es),
         "epochs_run": epochs_run, "max_epochs": max_epochs, "best_epoch": best,

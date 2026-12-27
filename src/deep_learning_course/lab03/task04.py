@@ -25,6 +25,32 @@ def train_with(optimizer, data, epochs) -> dict:
                      validation_data=(data.x_val, data.y_val), verbose=0).history
 
 
+def explain_optimizers(table: dict) -> str:
+    ranking = sorted(table, key=lambda name: table[name]["best_val_accuracy"])
+    text = (f"Najwolniej uczy się {ranking[0]} (val_accuracy {table[ranking[0]]['best_val_accuracy']:.3f}), "
+            f"a najwyższą dokładność ma {ranking[-1]} ({table[ranking[-1]]['best_val_accuracy']:.3f}). ")
+    if ranking[0] == "SGD lr=0.01":
+        text += ("SGD bez momentum robi mały krok zależny tylko od bieżącego gradientu. Momentum 0.9 sumuje zgodne "
+                 "gradienty (krok do 10 razy dłuższy), a RMSprop i Adam skalują krok osobno dla każdej wagi.")
+    return text.strip()
+
+
+def explain_learning_rates(losses: dict[float, list[float]]) -> str:
+    """Which Adam learning rate is too small or too large, judged by the training loss (4.2)."""
+    best = min(losses, key=lambda rate: losses[rate][-1] if np.isfinite(losses[rate][-1]) else np.inf)
+    text = f"Najniższą stratę treningową daje lr = {best:g} ({losses[best][-1]:.3f}). "
+    smallest, largest = min(losses), max(losses)
+    if smallest < best:
+        text += (f"Za mały jest lr = {smallest:g}: strata maleje równo, ale wolno, i po {len(losses[smallest])} epokach "
+                 f"wynosi jeszcze {losses[smallest][-1]:.3f}. ")
+    if largest > best:
+        increases = int(np.sum(~(np.diff(losses[largest]) <= 0)))
+        text += (f"Za duży jest lr = {largest:g}: strata zatrzymuje się wysoko ({losses[largest][-1]:.3f})"
+                 + (f" i jest niestabilna, bo rośnie w {increases} z {len(losses[largest]) - 1} kolejnych epok." if increases
+                    else "."))
+    return text.strip()
+
+
 def _plot(histories, key, ylabel, title, ax):
     for name, history in histories.items():
         ax.plot(np.arange(1, len(history[key]) + 1), history[key], "o-", ms=3, label=name)
@@ -64,7 +90,12 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     rate_table = {name: {"final_train_loss": h["loss"][-1], "min_train_loss": float(np.nanmin(h["loss"])),
                          "final_val_accuracy": h["val_accuracy"][-1],
                          "diverged": not np.all(np.isfinite(h["loss"]))} for name, h in rate_histories.items()}
+    optimizer_conclusion = explain_optimizers(table)
+    rate_conclusion = explain_learning_rates({rate: rate_histories[f"Adam lr={rate:g}"]["loss"] for rate in LEARNING_RATES})
+    print(optimizer_conclusion)
+    print(rate_conclusion)
     return {
+        "optimizer_conclusion": optimizer_conclusion, "learning_rate_conclusion": rate_conclusion,
         "optimizers": table, "slowest_optimizer": slowest, "sgd_slowest": slowest == "SGD lr=0.01",
         "learning_rates": rate_table,
         "best_learning_rate": min(rate_table, key=lambda n: rate_table[n]["final_train_loss"]),

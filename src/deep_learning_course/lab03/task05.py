@@ -48,13 +48,36 @@ def train_regularized(model, fast: bool, epochs: int | None = None) -> dict:
 
 def summary(history: dict) -> dict:
     val_loss = np.asarray(history["val_loss"])
+    gap = np.subtract(history["accuracy"], history["val_accuracy"])
+    fitted = np.flatnonzero(np.asarray(history["accuracy"]) >= 0.95)
     return {
         "best_val_accuracy": max(history["val_accuracy"]),
         "final_val_accuracy": history["val_accuracy"][-1],
-        "final_gap": history["accuracy"][-1] - history["val_accuracy"][-1],
+        "final_gap": float(gap[-1]),
+        "mean_gap_last_10_epochs": float(gap[-10:].mean()),  # less noisy than a single epoch
+        "epochs_to_95_percent_train_accuracy": int(fitted[0] + 1) if len(fitted) else None,
         "min_val_loss": float(val_loss.min()), "min_val_loss_epoch": int(val_loss.argmin() + 1),
         "val_loss_rise": float(val_loss[-1] - val_loss.min()),
     }
+
+
+def verify_hypothesis(table: dict) -> str:
+    base, dropout, l2, batchnorm = (table[name] for name in ("bez regularyzacji", "Dropout 0.5", "L2 1e-3", "BatchNorm"))
+    speed = [row["epochs_to_95_percent_train_accuracy"] or np.inf for row in (batchnorm, base)]
+    faster = speed[0] < speed[1]
+    weaker = batchnorm["mean_gap_last_10_epochs"] > dropout["mean_gap_last_10_epochs"]
+    rise = dropout["val_loss_rise"] < base["val_loss_rise"] and l2["val_loss_rise"] < base["val_loss_rise"]
+    count = faster + weaker + rise
+    verdict = "potwierdzona" if count == 3 else "potwierdzona częściowo" if count else "odrzucona"
+    epochs = [f"{value:.0f}" if np.isfinite(value) else "ponad limit" for value in speed]
+    gaps = {name: f"{row['mean_gap_last_10_epochs']:.3f}" for name, row in table.items()}
+    return (f"Hipoteza {verdict}. BatchNorm {'przyspiesza' if faster else 'nie przyspiesza'} trening (95% dokładności "
+            f"treningowej w epoce {epochs[0]} zamiast {epochs[1]}). Jego luka train-val ({gaps['BatchNorm']}) "
+            f"{'jest większa niż' if weaker else 'nie jest większa niż'} przy Dropout ({gaps['Dropout 0.5']}). Dropout i L2 "
+            f"{'zmniejszają' if rise else 'nie zmniejszają łącznie'} wzrost val_loss ({dropout['val_loss_rise']:.2f} i "
+            f"{l2['val_loss_rise']:.2f} zamiast {base['val_loss_rise']:.2f}). Samą lukę wyraźnie zmniejsza Dropout; "
+            f"dla L2 wynosi ona {gaps['L2 1e-3']} wobec {gaps['bez regularyzacji']} bez regularyzacji "
+            f"(średnie z 10 ostatnich epok).")
 
 
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:
@@ -90,7 +113,10 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
         print(f"{name:<26}{row['best_val_accuracy']:>10.4f}{row['final_val_accuracy']:>10.4f}"
               f"{row['final_gap']:>8.3f}{row['val_loss_rise']:>17.3f}")
     base = table["bez regularyzacji"]
+    conclusion = verify_hypothesis(table)
+    print(conclusion)
     return {
+        "conclusion": conclusion,
         "hypothesis": HYPOTHESIS, "table": table,
         "dropout_and_l2_reduce_val_loss_rise": all(
             table[n]["val_loss_rise"] < base["val_loss_rise"] for n in ["Dropout 0.5", "L2 1e-3"]),
