@@ -13,6 +13,7 @@ from deep_learning_course.lab02.task02 import autograd_differences, gradient_nor
 from deep_learning_course.lab02.task03 import broken_backward, gradient_check, init_params, train_xor
 from deep_learning_course.lab02.task04 import parameter_count, sequential_mlp
 from deep_learning_course.lab02.task05 import MLP, evaluate, train_epoch
+from deep_learning_course.lab02.task06 import summarize_capacity
 
 
 class Lab02Tests(unittest.TestCase):
@@ -81,6 +82,16 @@ class Lab02Tests(unittest.TestCase):
         self.assertAlmostEqual(loss, loss_fn(logits, y).item(), places=5)
         self.assertAlmostEqual(acc, ((logits > 0).float() == y).float().mean().item())
         train_epoch(model, loader, torch.optim.SGD(model.parameters(), lr=0.1), loss_fn)
+
+    def test_capacity_conclusion(self):
+        def row(train, val):
+            return {"parameters": 9, "train_accuracy": train, "val_accuracy": val, "gap": train - val}
+        table = {"1x2": row(0.85, 0.85), "1x8": row(0.93, 0.91), "3x64": row(0.99, 0.89)}
+        confirmed, text = summarize_capacity(table, "1x8", "3x64")
+        self.assertTrue(confirmed)
+        self.assertIn("Hipoteza potwierdzona.", text)
+        table["3x64"] = row(0.93, 0.91)
+        self.assertFalse(summarize_capacity(table, "1x8", "3x64")[0])
 
 
 if __name__ == "__main__":

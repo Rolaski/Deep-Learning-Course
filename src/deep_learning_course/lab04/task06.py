@@ -57,6 +57,26 @@ def build_transfer_model():
     return keras.Model(inputs, outputs, name="mobilenetv2_transfer"), base
 
 
+ANIMALS = {"ptak", "kot", "jeleń", "pies", "żaba", "koń"}
+
+
+def explain_confusions(pairs: list[dict]) -> str:
+    """Interpretation of the most confused CIFAR-10 pairs (6.3)."""
+    groups = {}
+    for pair in pairs:
+        animals = [pair[key] in ANIMALS for key in ("true", "predicted")]
+        if all(animals):
+            reason = "to zwierzęta o zbliżonych kolorach i tle, a ich poza zmienia się bardziej niż cechy gatunku"
+        elif not any(animals):
+            reason = "to pojazdy o podobnych kształtach, kolorach i tle"
+        else:
+            reason = "te klasy łączy głównie tło i ogólny zarys, a nie sam obiekt"
+        groups.setdefault(reason, []).append(f"{pair['true']} → {pair['predicted']} ({pair['count']})")
+    text = " ".join(f"{', '.join(names)}: {reason}." for reason, names in groups.items())
+    return text + (" Obrazy mają 32x32 piksele i przed siecią są tylko powiększane do 96x96, więc drobnych "
+                   "szczegółów odróżniających te klasy nie ma już w danych.")
+
+
 def _earlier_results(output: Path) -> dict:
     found = {}
     for task in ["task03", "task04"]:
@@ -114,7 +134,8 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
                                    zero_division=0, output_dict=True)
     print(classification_report(y_te, y_pred, labels=range(10), target_names=CIFAR_NAMES, zero_division=0))
     pairs = most_confused(cm, CIFAR_NAMES, 2)
-    print(f"Najczęściej mylone pary: {pairs}")
+    interpretation = explain_confusions(pairs)
+    print(f"Najczęściej mylone pary: {interpretation}")
 
     earlier = _earlier_results(output)
     n_cifar, n_test = len(load_cifar_raw(fast)[0]) * 9 // 10, len(load_cifar_raw(fast)[2])
@@ -145,7 +166,8 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
         "frozen_test_accuracy": acc_frozen, "fine_tuned_test_accuracy": acc_fine,
         "fine_tuning_improved": acc_fine > acc_frozen,
         "frozen_val_accuracy_target_reached": max(history1["val_accuracy"]) >= 0.75,
-        "most_confused_pairs": pairs, "classification_report": report,
+        "most_confused_pairs": pairs, "confusion_interpretation": interpretation,
+        "classification_report": report,
         "final_table": table,
         "table_note": "Modele CIFAR z zadań 3-4 oceniano na pełnym zbiorze testowym, a model transferowy "
                       "na losowym podzbiorze testowym i trenowano na mniejszym podzbiorze treningowym.",

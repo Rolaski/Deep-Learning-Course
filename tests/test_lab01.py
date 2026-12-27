@@ -6,12 +6,12 @@ import numpy as np
 import torch
 
 from deep_learning_course.lab01.task02 import analytical_gradient, framework_gradients, gradient_check
-from deep_learning_course.lab01.extra import optimize_rosenbrock, rosenbrock
+from deep_learning_course.lab01.extra import optimize_rosenbrock, rosenbrock, steps_to_minimum
 from deep_learning_course.lab01.task06 import fit_ridge
 from deep_learning_course.lab01._shared import mse
 from deep_learning_course.lab01.task03 import gradient_descent
-from deep_learning_course.lab01.task04 import stability_threshold
-from deep_learning_course.lab01.task05 import minibatch_descent
+from deep_learning_course.lab01.task04 import stability_threshold, verify_hypothesis
+from deep_learning_course.lab01.task05 import minibatch_descent, summarize_batches
 from deep_learning_course.lab01.task01 import pairwise_sq_dist_np, pairwise_sq_dist_torch, standardize_images
 
 
@@ -81,6 +81,34 @@ class Lab01Tests(unittest.TestCase):
             rosenbrock(point).backward()
             optimizer.step()
         np.testing.assert_allclose(manual[-1], point.detach().numpy(), atol=1e-12)
+
+    def test_learning_rate_conclusion(self):
+        rng = np.random.default_rng(9)
+        x, y = rng.normal(size=(200, 2)), rng.normal(size=200)
+        _, limit = stability_threshold(x)
+        optimum = gradient_descent(x, y, learning_rate=0.5 * limit, epochs=500).history[-1]
+        rates = [0.001 * limit, 0.05 * limit, 0.1 * limit, 1.05 * limit]
+        histories = {rate: gradient_descent(x, y, rate, 300).history for rate in rates}
+        result = verify_hypothesis(histories, limit, optimum)
+        self.assertIn("rośnie", result["conclusion"])
+        self.assertNotIn(1.05 * limit, result["too_small_learning_rates"])
+        converging = verify_hypothesis({rate: histories[rate] for rate in rates[:3]} | {rates[3]: np.array([2.0, 1.0])},
+                                       limit, optimum)
+        self.assertIn("odrzucona", converging["conclusion"])
+
+    def test_divergent_batches_are_named(self):
+        def row(value):
+            return {"train_mse": value, "seconds": 0.1, "updates_per_epoch": 1}
+        stable = {"B=16": row(0.5), "full-batch": row(0.9)}
+        text = summarize_batches({"B=16": row(float("nan")), "full-batch": row(0.6)}, stable, 0.05, 0.001, 5, 1.0)
+        self.assertIn("rozbiegły się B=16:", text)
+        self.assertIn("żaden wariant", summarize_batches(stable, stable, 0.05, 0.001, 5, 1.0))
+
+    def test_steps_to_minimum(self):
+        path = np.array([[3.0, 1.0], [1.05, 1.0], [2.0, 1.0], [1.0, 1.05], [1.0, 1.0]])
+        self.assertEqual(steps_to_minimum(path), 3)
+        self.assertIsNone(steps_to_minimum(path[:3]))
+        self.assertIsNone(steps_to_minimum(np.array([[3.0, 1.0], [np.nan, np.nan]])))
 
 
 if __name__ == "__main__":

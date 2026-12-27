@@ -13,6 +13,8 @@ from deep_learning_course._plots import save
 from ._shared import SEED, plot_boundary
 from .task05 import DEVICE, MLP, predict_proba
 
+HYPOTHESIS = ("Zbyt mała sieć (1 warstwa, 2 neurony) daje granicę prawie liniową (niedouczenie), a duża sieć na małym, "
+              "zaszumionym zbiorze ma wyższą dokładność treningową niż walidacyjną (przeuczenie).")
 DEPTHS, WIDTHS = [1, 2, 3], [2, 8, 64]
 
 
@@ -31,6 +33,21 @@ def accuracy(model, x, y) -> float:
     model.eval()
     with torch.no_grad():
         return ((model(x) > 0).float() == y).float().mean().item()
+
+
+def summarize_capacity(table: dict, best: str, overfitted: str) -> tuple[bool, str]:
+    """Name the underfitted, overfitted, and best network of the grid."""
+    small, large, chosen = table["1x2"], table[overfitted], table[best]
+    underfits = small["train_accuracy"] < max(row["train_accuracy"] for row in table.values()) - 0.05
+    overfits = large["gap"] > 0.05
+    verdict = {2: "potwierdzona", 1: "potwierdzona częściowo", 0: "odrzucona"}[underfits + overfits]
+    return underfits and overfits, (
+        f"Hipoteza {verdict}. Sieć 1x2 {'jest niedouczona' if underfits else 'nie jest wyraźnie niedouczona'} "
+        f"(train {small['train_accuracy']:.2f}, val {small['val_accuracy']:.2f}), a {overfitted} "
+        f"{'jest przeuczona' if overfits else 'nie jest wyraźnie przeuczona'} (train {large['train_accuracy']:.2f}, "
+        f"val {large['val_accuracy']:.2f}). Najlepsza na walidacji jest {best} (val {chosen['val_accuracy']:.2f}, "
+        f"{chosen['parameters']} parametrów). Błąd standardowy dokładności na 1000 próbek to ok. 0.01, "
+        f"więc mniejsze różnice między sieciami nie rozstrzygają, która jest lepsza.")
 
 
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:
@@ -67,7 +84,10 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
                           "train_accuracy": results[(d, w)][1], "val_accuracy": results[(d, w)][2],
                           "gap": results[(d, w)][1] - results[(d, w)][2]}
              for d, w in results}
+    confirmed, conclusion = summarize_capacity(table, f"{best[0]}x{best[1]}", f"{largest_gap[0]}x{largest_gap[1]}")
+    print(conclusion)
     return {
+        "hypothesis": HYPOTHESIS, "hypothesis_confirmed": confirmed, "conclusion": conclusion,
         "steps": steps, "training_seconds": seconds, "grid": table,
         "best_by_validation": f"{best[0]}x{best[1]}", "best_val_accuracy": results[best][2],
         "largest_train_val_gap": f"{largest_gap[0]}x{largest_gap[1]}",

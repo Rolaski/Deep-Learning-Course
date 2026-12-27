@@ -9,6 +9,7 @@ from keras import layers
 from deep_learning_course.lab04.extra import grad_cam
 from deep_learning_course.lab04.task01 import SOBEL_X, conv2d, keras_layers, manual_layers, output_size, tf_conv2d
 from deep_learning_course.lab04.task04 import residual_block
+from deep_learning_course.lab04.task06 import explain_confusions
 
 
 class Lab04Tests(unittest.TestCase):
@@ -44,6 +45,13 @@ class Lab04Tests(unittest.TestCase):
         self.assertTrue(0 <= label < 3)
         self.assertGreaterEqual(heatmap.min(), -1e-6)
         self.assertLessEqual(heatmap.max(), 1 + 1e-6)
+
+    def test_confusion_interpretation(self):
+        def pair(true, predicted):
+            return {"true": true, "predicted": predicted, "count": 3}
+        self.assertIn("zwierzęta", explain_confusions([pair("kot", "pies")]))
+        self.assertIn("pojazdy", explain_confusions([pair("samochód", "ciężarówka")]))
+        self.assertIn("tło", explain_confusions([pair("ptak", "samolot")]))
 
 
 if __name__ == "__main__":
