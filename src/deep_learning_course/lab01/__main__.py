@@ -67,7 +67,7 @@ def run_tasks(selection, output, fast=False, show=False, environment=None):
         results[module_name] = result
         document = {"task": module_name, "fast": fast, "environment": environment, "results": result}
         (task_output / "results.json").write_text(
-            json.dumps(document, indent=2, allow_nan=False), encoding="utf-8"
+            json.dumps(document, indent=2, allow_nan=False, ensure_ascii=False), encoding="utf-8"
         )
         for key, value in result.items():
             if isinstance(value, (int, float)):
@@ -77,7 +77,7 @@ def run_tasks(selection, output, fast=False, show=False, environment=None):
         output.mkdir(parents=True, exist_ok=True)
         results.update(environment=environment, fast=fast)
         (output / "results.json").write_text(
-            json.dumps(results, indent=2, allow_nan=False), encoding="utf-8"
+            json.dumps(results, indent=2, allow_nan=False, ensure_ascii=False), encoding="utf-8"
         )
     return environment
 

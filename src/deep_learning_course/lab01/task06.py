@@ -8,6 +8,9 @@ import numpy as np
 from ._shared import _save, mse
 
 
+HYPOTHESIS = "Większy model zawsze daje mniejszy błąd treningowy, ale nie walidacyjny."
+
+
 def polynomial_features(x: np.ndarray, degree: int) -> np.ndarray:
     if degree < 0:
         raise ValueError("Degree must be nonnegative.")
@@ -85,4 +88,13 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     axes[1].set(ylim=(-2, 2), xlabel="x", ylabel="y")
     axes[1].legend()
     _save(output, "ridge", show)
-    return {"best_degree": best_degree, "train_mse_by_degree": train_errors, "validation_mse_by_degree": val_errors, "best_ridge_strength": float(strengths[best]), "ridge_train_mse": ridge_train, "ridge_validation_mse": ridge_val, "ridge_strengths": strengths.tolist()}
+    train_falls = bool(np.all(np.diff(train_errors) <= 1e-9))
+    confirmed = train_falls and best_degree < degrees[-1]
+    conclusion = (
+        f"Hipoteza {'potwierdzona' if confirmed else 'odrzucona'}: błąd treningowy "
+        f"{'maleje z każdym stopniem' if train_falls else 'nie maleje monotonicznie'}, a walidacyjny jest najmniejszy "
+        f"dla stopnia {best_degree} (MSE {val_errors[best_degree]:.3f}). Niższe stopnie są niedouczone, wyższe przeuczone: "
+        f"stopień 15 ma MSE treningowe {train_errors[-1]:.3f}, a walidacyjne {val_errors[-1]:.1e}. "
+        f"Ridge z λ = {strengths[best]:.1e} obniża błąd walidacyjny stopnia 15 do {ridge_val[best]:.3f}.")
+    print(conclusion)
+    return {"hypothesis": HYPOTHESIS, "conclusion": conclusion, "best_degree": best_degree, "train_mse_by_degree": train_errors, "validation_mse_by_degree": val_errors, "best_ridge_strength": float(strengths[best]), "ridge_train_mse": ridge_train, "ridge_validation_mse": ridge_val, "ridge_strengths": strengths.tolist()}

@@ -74,6 +74,21 @@ def _minibatch_experiment(x, y, batches, epochs, rate, optimum, output, name, sh
     return results
 
 
+def summarize_batches(original: dict, stable: dict, rate: float, safe_rate: float, epochs: int, limit: float) -> str:
+    """Conclusion about epochs, time, and stability; a run worse than the mean prediction counts as divergent."""
+    small, full = list(stable.values())[0], list(stable.values())[-1]
+    diverged = [name for name, row in original.items() if not row["train_mse"] <= limit]
+    text = (f"Przy wspólnym lr = {safe_rate:.2g} po {epochs} epokach najmniejszy batch ma MSE {small['train_mse']:.3f}, "
+            f"a full-batch {full['train_mse']:.3f}, bo wykonuje {small['updates_per_epoch']} kroków na epokę zamiast 1. "
+            f"Kosztem jest czas: {small['seconds']:.2f} s zamiast {full['seconds']:.2f} s. ")
+    if diverged:
+        text += (f"Przy lr = {rate:g} rozbiegły się {', '.join(diverged)}: w małym batchu obserwacje odstające "
+                 f"zwiększają λ_max, więc próg stabilności jest niższy niż dla całego zbioru.")
+    else:
+        text += f"Przy lr = {rate:g} żaden wariant się nie rozbiegł."
+    return text
+
+
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     data = load_housing(fast)
     x_train, y_train, optimum = data.x_train, data.y_train, data.optimum
@@ -91,7 +106,10 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     stable_loader = pytorch_sgd(x_train, y_train, epochs=mb_epochs, learning_rate=safe_rate)
     stable_loader_mse = mse(y_train, stable_loader.predict(x_train))
     assert np.isfinite(stable_loader_mse), "SGD failed with the conservative learning rate."
+    conclusion = summarize_batches(batch_results, stable_batches, 0.05, safe_rate, mb_epochs, float(np.var(y_train)))
+    print(conclusion)
     return {
+        "conclusion": conclusion,
         "minibatches": batch_results,
         "minibatches_original_learning_rate": 0.05,
         "minibatches_safe_learning_rate": float(safe_rate),
