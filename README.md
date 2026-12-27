@@ -9,7 +9,10 @@ Python 3.12, Ubuntu on WSL2, NVIDIA GPU, PyCharm Pro.
 - [5. Lab 02: perceptron and MLP](#5-lab-02-perceptron-and-mlp)
 - [6. Lab 03: training networks in Keras](#6-lab-03-training-networks-in-keras)
 - [7. Lab 04: CNN and transfer learning](#7-lab-04-cnn-and-transfer-learning)
-- [8. Tests](#8-tests)
+- [8. Lab 05: tabular data in PyTorch](#8-lab-05-tabular-data-in-pytorch)
+- [9. Lab 06: dimensionality reduction and autoencoders](#9-lab-06-dimensionality-reduction-and-autoencoders)
+- [10. Lab 07: VAE and GAN](#10-lab-07-vae-and-gan)
+- [11. Tests](#11-tests)
 
 ## 1. Setup
 
@@ -79,7 +82,7 @@ run the file `src/deep_learning_course/labXX/__main__.py`.
 
 ### Recommended order
 
-Run the labs in order: 01 → 02 → 03 → 04. Inside a lab, option 8 runs all tasks in order.
+Run the labs in order: 01 → 02 → 03 → 04 → 05 → 06 → 07. Inside a lab, option 8 runs all tasks in order.
 For a first check, use `--fast`, then run the full mode for the report.
 
 ## 4. Lab 01: tensors and gradient descent
@@ -169,7 +172,82 @@ For a first check, use `--fast`, then run the full mode for the report.
 - TensorFlow convolutions on Ampere GPUs use TF32, so the manual convolution in task 1
   is checked against a CPU reference.
 
-## 8. Tests
+## 8. Lab 05: tabular data in PyTorch
+
+```bash
+.local/venv/bin/python -m deep_learning_course.lab05
+```
+
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | `Dataset`, `DataLoader`, MLP training loop, early stopping, saved weights and scaler | 1.1, 2.1 |
+| 2 | LogReg, random forest and HistGB baselines, decision threshold, Platt calibration | 3.1, 3.2 |
+| 3 | California Housing regression, residual analysis | 4.1 |
+| 4 | data leakage: scaler, feature selection, oversampling, target proxy, patient groups | 5.1, 5.2 |
+| 5 | cross-validation, Nadeau-Bengio intervals, bootstrap, MLP vs LogReg | 6.1 |
+| 6 | permutation importance, random search | 7.1, 8.1 |
+| 7 | extra: nested cross-validation on pure noise | extra |
+
+- Data: Breast Cancer Wisconsin (included in scikit-learn, recoded so that 1 = malignant),
+  California Housing (`data/`), synthetic data.
+- Results: `outputs/lab05/`, fast mode `outputs/lab05-fast/`.
+- Full mode on an RTX 4050 Laptop: about 15 min.
+- The tasks are independent: tasks 2 and 5 retrain the small network of task 1 in a few seconds.
+- The test set is used only for final reports. Epochs, thresholds, calibration, and hyperparameters
+  are selected on validation data or with cross-validation.
+
+## 9. Lab 06: dimensionality reduction and autoencoders
+
+```bash
+.local/venv/bin/python -m deep_learning_course.lab06
+```
+
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | PCA variance and reconstructions, PCA by hand with SVD, TruncatedSVD, LDA | 2.1, 3.1 |
+| 2 | dense autoencoders with 2 and 32 latent dimensions vs PCA | 4.1 |
+| 3 | reconstruction error vs latent size, linear autoencoder vs PCA | 5.1, 6.1 |
+| 4 | k-means in pixel, PCA and latent spaces, contingency table, t-SNE | 7.1 |
+| 5 | denoising autoencoder, convolutional autoencoder | 8.1, 9.1 |
+| 6 | anomaly detection with the reconstruction error (digit 9) | 10.1 |
+| 7 | extra: sparse autoencoder, comparison of anomaly classes 0, 1 and 9 | extra |
+
+- Data: MNIST (downloaded on first run).
+- Results: `outputs/lab06/`, fast mode `outputs/lab06-fast/`.
+- Full mode on an RTX 4050 Laptop: about 25 min (tasks 3, 5 and 7 take 6–8 min each).
+- Tasks 4 and 5 load the autoencoders saved by task 2 (trained automatically if missing).
+- Two results are lower than the notebook suggests, and stay so for three random seeds:
+  - k-means on the 32-dimensional latent space reaches ARI 0.41–0.44, close to raw pixels (0.41),
+  - ROC-AUC for digit 9 as the anomaly is 0.60–0.66: its mean reconstruction
+    error is lower than that of the normal digits 2, 5 and 8.
+
+## 10. Lab 07: VAE and GAN
+
+```bash
+.local/venv/bin/python -m deep_learning_course.lab07
+```
+
+| Task | Content | Notebook tasks |
+|---|---|---|
+| 1 | VAE: reparameterization trick, loss in a custom `train_step`, latent space | 2.1, 2.2 |
+| 2 | interpolation in pixel space and in the VAE latent space | 2.3 |
+| 3 | weight of the KL term (β = 0.1, 1, 4) | 2.4 |
+| 4 | DCGAN in Keras: generator, custom `train_step`, training diagnostics | 3.1, 3.2 |
+| 5 | linear vs spherical interpolation, mode collapse, nearest training images | 3.3, 3.4 |
+| 6 | the same DCGAN in PyTorch | 4.1 (optional) |
+| 7 | extra: FID-lite, Fréchet distance in the classifier feature space | extra |
+
+- Data: MNIST and Fashion-MNIST (downloaded on first run).
+- Results: `outputs/lab07/`, fast mode `outputs/lab07-fast/`.
+- Full mode on an RTX 4050 Laptop: about 12 min.
+- Task dependencies (missing models are trained automatically):
+  - task 2 loads the VAE saved by task 1,
+  - task 5 loads the generator saved by task 4,
+  - task 7 loads the models saved by tasks 4, 5 and 6.
+- The PyTorch GAN trains for 10 epochs and the Keras GAN for 30, as in the notebook, so their
+  FID-lite values do not compare the frameworks.
+
+## 11. Tests
 
 ```bash
 .local/venv/bin/python -m unittest discover -s tests -v
