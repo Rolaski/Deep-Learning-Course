@@ -14,9 +14,10 @@ from ._shared import (BATCH, SEED, early_stopping, load_digits, main_epochs, mea
 from .task01 import fit_pca, pca_reconstruct
 
 
-def dense_autoencoder(latent_dim, hidden=(512, 256), latent_activation=None, latent_regularizer=None, name="ae"):
+def dense_autoencoder(latent_dim, hidden=(512, 256), latent_activation=None, latent_regularizer=None, name="ae",
+                      seed=SEED):
     """Return (autoencoder, encoder, decoder); the decoder mirrors the encoder."""
-    keras.utils.set_random_seed(SEED)
+    keras.utils.set_random_seed(seed)
     inputs = keras.Input(shape=(784,))
     x = inputs
     for units in hidden:

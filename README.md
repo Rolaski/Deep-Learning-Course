@@ -12,8 +12,9 @@ Python 3.12, Ubuntu on WSL2, NVIDIA GPU, PyCharm Pro.
 - [8. Lab 05: tabular data in PyTorch](#8-lab-05-tabular-data-in-pytorch)
 - [9. Lab 06: dimensionality reduction and autoencoders](#9-lab-06-dimensionality-reduction-and-autoencoders)
 - [10. Lab 07: VAE and GAN](#10-lab-07-vae-and-gan)
-- [11. Written answers and report material](#11-written-answers-and-report-material)
-- [12. Tests](#12-tests)
+- [11. Mini-project: anomaly detection](#11-mini-project-anomaly-detection)
+- [12. Written answers and report material](#12-written-answers-and-report-material)
+- [13. Tests](#13-tests)
 
 ## 1. Setup
 
@@ -40,6 +41,7 @@ choose `/mnt/d/Github/Deep-Learning-Course/.local/venv/bin/python`.
 | Path | Content |
 |---|---|
 | `src/deep_learning_course/labXX/` | lab code: `task01.py`–`task06.py`, `extra.py`, `_shared.py` |
+| `src/deep_learning_course/project/` | mini-project: code and the notebook `mini_projekt.ipynb` |
 | `Lessons/` | original notebooks (local only) |
 | `data/` | datasets; Keras datasets and pretrained weights in `data/keras/` |
 | `outputs/labXX/taskYY/` | plots, `results.json`, saved models |
@@ -260,14 +262,37 @@ For a first check, use `--fast`, then run the full mode for the report.
 - The PyTorch GAN trains for 10 epochs and the Keras GAN for 30, as in the notebook, so their
   FID-lite values do not compare the frameworks.
 
-## 11. Written answers and report material
+## 11. Mini-project: anomaly detection
+
+```bash
+.local/venv/bin/python -m deep_learning_course.project
+```
+
+An autoencoder is trained on nine Fashion-MNIST classes; the tenth class is the anomaly.
+
+**Hypothesis (fixed before the experiment):** averaged over the 10 classes, the ROC-AUC of the kNN distance in the
+latent space is at least 0.05 higher than that of the reconstruction error of the same autoencoder.
+
+| Task | Content |
+|---|---|
+| 1 | verification of the hypothesis; baselines: PCA reconstruction error, kNN on raw pixels |
+| 2 | improvement: denoising autoencoder |
+
+- 10 anomaly classes × 3 seeds, 30 trained networks per task.
+- Results: `outputs/project/`, fast mode `outputs/project-fast/`. Every finished run is saved in `runs/`, so an
+  interrupted training continues where it stopped.
+- The latent size (16) and the number of neighbours (5) are fixed in advance, thresholds come from normal validation
+  images, and the test set is used only for the final evaluation.
+- The notebook `src/deep_learning_course/project/mini_projekt.ipynb` runs the same code and shows the results.
+
+## 12. Written answers and report material
 
 - [`docs/pytania_kontrolne.md`](docs/pytania_kontrolne.md): answers to the control questions of all seven labs.
 - [`docs/sprawozdanie_materialy.md`](docs/sprawozdanie_materialy.md): results of Labs 03–07 required in
-  "Do sprawozdania końcowego": tables, plots, hypotheses, interpretation. The mini-project is not included.
+  "Do sprawozdania końcowego": tables, plots, hypotheses, interpretation. The mini-project is in section 11.
 - Conclusions of single tasks are computed from the results, printed, and saved in `results.json`.
 
-## 12. Tests
+## 13. Tests
 
 ```bash
 .local/venv/bin/python -m unittest discover -s tests -v
