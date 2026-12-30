@@ -41,7 +41,7 @@ choose `/mnt/d/Github/Deep-Learning-Course/.local/venv/bin/python`.
 | Path | Content |
 |---|---|
 | `src/deep_learning_course/labXX/` | lab code: `task01.py`–`task06.py`, `extra.py`, `_shared.py` |
-| `src/deep_learning_course/project/` | mini-project: code and the notebook `mini_projekt.ipynb` |
+| `src/project/` | mini-project: code and the notebook `mini_projekt.ipynb` |
 | `Lessons/` | original notebooks (local only) |
 | `data/` | datasets; Keras datasets and pretrained weights in `data/keras/` |
 | `outputs/labXX/taskYY/` | plots, `results.json`, saved models |
@@ -265,7 +265,7 @@ For a first check, use `--fast`, then run the full mode for the report.
 ## 11. Mini-project: anomaly detection
 
 ```bash
-.local/venv/bin/python -m deep_learning_course.project
+.local/venv/bin/python -m project
 ```
 
 An autoencoder is trained on nine Fashion-MNIST classes; the tenth class is the anomaly.
@@ -283,7 +283,7 @@ latent space is at least 0.05 higher than that of the reconstruction error of th
   interrupted training continues where it stopped.
 - The latent size (16) and the number of neighbours (5) are fixed in advance, thresholds come from normal validation
   images, and the test set is used only for the final evaluation.
-- The notebook `src/deep_learning_course/project/mini_projekt.ipynb` runs the same code and shows the results.
+- The notebook `src/project/mini_projekt.ipynb` runs the same code and shows the results.
 
 ## 12. Written answers and report material
 

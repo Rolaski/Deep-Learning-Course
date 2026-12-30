@@ -7,11 +7,11 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from deep_learning_course._menu import package_name
+from deep_learning_course._menu import module_path
 from deep_learning_course.lab06.task02 import dense_autoencoder
-from deep_learning_course.project._shared import (Images, autoencoder_scores, baseline_scores, cached_scores,
-                                                  detection_metrics, knn_score, normal_split, paired_gain, summarize)
-from deep_learning_course.project.task01 import verify_hypothesis
+from project._shared import (Images, autoencoder_scores, baseline_scores, cached_scores, detection_metrics, knn_score,
+                             normal_split, paired_gain, summarize)
+from project.task01 import verify_hypothesis
 
 
 class ProjectTests(unittest.TestCase):
@@ -71,8 +71,9 @@ class ProjectTests(unittest.TestCase):
             with self.subTest(gain=gain):
                 self.assertEqual(verify_hypothesis(paired_gain(old + gain * spread, old))[0], verdict)
 
-    def test_package_names(self):
-        self.assertEqual((package_name("06"), package_name("project")), ("lab06", "project"))
+    def test_module_paths(self):
+        self.assertEqual((module_path("06", "task01"), module_path("project", "task01")),
+                         ("deep_learning_course.lab06.task01", "project.task01"))
 
 
 if __name__ == "__main__":

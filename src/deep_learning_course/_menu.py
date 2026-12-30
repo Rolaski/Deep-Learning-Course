@@ -11,8 +11,13 @@ from deep_learning_course._paths import PROJECT_ROOT
 
 
 def package_name(lab: str) -> str:
-    """'06' -> 'lab06'; other names, such as 'project', are packages themselves."""
+    """'06' -> 'lab06'; other names, such as 'project', are top-level packages in src/."""
     return f"lab{lab}" if lab.isdigit() else lab
+
+
+def module_path(lab: str, module_name: str) -> str:
+    parent = "deep_learning_course." if lab.isdigit() else ""
+    return f"{parent}{package_name(lab)}.{module_name}"
 
 
 def choose_task(lab: str, tasks: dict) -> str | None:
@@ -78,7 +83,7 @@ def run_tasks(lab, tasks, selection, output, fast=False, show=False, environment
         print(f"\nZadanie {number}: {title}", flush=True)
         keras.utils.set_random_seed(42)
         torch.manual_seed(42)
-        module = importlib.import_module(f"deep_learning_course.{package_name(lab)}.{module_name}")
+        module = importlib.import_module(module_path(lab, module_name))
         task_output = output / module_name
         task_output.mkdir(parents=True, exist_ok=True)
         result = jsonable(module.run(task_output, fast=fast, show=show))
