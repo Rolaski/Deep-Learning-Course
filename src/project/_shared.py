@@ -224,7 +224,7 @@ def plot_auc_by_class(tables: dict, output: Path, name: str, show: bool, title: 
     plt.xlabel("klasa traktowana jako anomalia")
     plt.ylabel("ROC-AUC (średnia ± odch. std. z ziaren)")
     plt.title(title)
-    plt.legend(loc="lower right", fontsize=8)
+    plt.legend(loc="upper left", bbox_to_anchor=(1.01, 1), fontsize=8)  # outside, bars stay visible
     plt.grid(axis="y", alpha=0.3)
     save(output, name, show)
 
