@@ -11,7 +11,7 @@ from deep_learning_course._menu import module_path
 from deep_learning_course.lab06.task02 import dense_autoencoder
 from project._shared import (Images, autoencoder_scores, baseline_scores, cached_scores, detection_metrics, knn_score,
                              normal_split, paired_gain, summarize)
-from project.task01 import verify_hypothesis
+from project.task01 import auc_against_classes, verify_hypothesis
 
 
 class ProjectTests(unittest.TestCase):
@@ -70,6 +70,11 @@ class ProjectTests(unittest.TestCase):
                               (-0.1, "niepotwierdzona")]:
             with self.subTest(gain=gain):
                 self.assertEqual(verify_hypothesis(paired_gain(old + gain * spread, old))[0], verdict)
+
+    def test_auc_against_single_classes(self):
+        y_test, score = np.array([0, 0, 1, 1, 2, 2]), np.array([5.0, 6.0, 1.0, 2.0, 8.0, 9.0])
+        result = auc_against_classes([score, score], y_test, anomaly=0)
+        np.testing.assert_array_equal(result[:3], [np.nan, 1, 0])
 
     def test_module_paths(self):
         self.assertEqual((module_path("06", "task01"), module_path("project", "task01")),

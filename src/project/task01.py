@@ -4,7 +4,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-from sklearn.metrics import roc_curve
+from sklearn.metrics import roc_auc_score, roc_curve
 
 from deep_learning_course._plots import save
 from ._shared import (ALPHA, FASHION_NAMES, METHODS, PERCENTILE, all_runs, anomaly_classes, by_class_table,
@@ -73,6 +73,38 @@ def plot_hardest_class(runs: dict, anomaly: int, output: Path, show: bool, fast:
     save(output, "hardest_class", show)
 
 
+def auc_against_classes(scores: list[np.ndarray], y_test: np.ndarray, anomaly: int) -> np.ndarray:
+    """ROC-AUC of the anomaly against each normal class separately, averaged over the runs (NaN for the anomaly)."""
+    result = np.full(len(FASHION_NAMES), np.nan)
+    for normal in set(np.unique(y_test).tolist()) - {anomaly}:
+        pair = (y_test == anomaly) | (y_test == normal)
+        result[normal] = np.mean([roc_auc_score(y_test[pair] == anomaly, score[pair]) for score in scores])
+    return result
+
+
+def explore_errors(runs: dict, output: Path, show: bool, fast: bool) -> dict:
+    """Exploratory analysis added after the main result: which normal classes look like anomalies?"""
+    classes, y_test = anomaly_classes(fast), load_images(fast).y_test
+    _, axes = plt.subplots(1, 2, figsize=(16, 6))
+    findings = {}
+    for ax, method in zip(axes, ["ae_error", "ae_knn"]):
+        matrix = np.array([auc_against_classes([runs[c, s][f"{method}_test"] for s in seeds(fast)], y_test, c)
+                           for c in classes])
+        ax.imshow(matrix, cmap="RdYlGn", vmin=0, vmax=1, aspect="auto")
+        for (i, j), value in np.ndenumerate(matrix):
+            ax.text(j, i, "-" if np.isnan(value) else f"{value:.2f}", ha="center", va="center", fontsize=8)
+        ax.set_xticks(range(len(FASHION_NAMES)), FASHION_NAMES, rotation=45, ha="right")
+        ax.set_yticks(range(len(classes)), [FASHION_NAMES[c] for c in classes])
+        ax.set_xlabel("klasa normalna")
+        ax.set_ylabel("anomalia")
+        ax.set_title(f"{METHODS[method]}: ROC-AUC dla par klas")
+        by_normal = np.nanmean(matrix, axis=0)
+        findings[method] = {"most_anomalous_normal_class": FASHION_NAMES[int(np.argmin(by_normal))],
+                            "mean_auc_against_normal_class": dict(zip(FASHION_NAMES, by_normal.tolist()))}
+    save(output, "auc_by_class_pair", show)
+    return findings
+
+
 def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     print(f"Hipoteza: {HYPOTHESIS}", flush=True)
     runs = all_runs(output.parent, "ae", fast)
@@ -90,11 +122,18 @@ def run(output: Path, fast: bool = False, show: bool = False) -> dict:
     plot_gain(gain, output, show, fast)
     hardest = anomaly_classes(fast)[int(np.argmin(auc["ae_error"].mean(axis=1)))]
     plot_hardest_class(runs, hardest, output, show, fast)
+    exploration = explore_errors(runs, output, show, fast)
+    for method, found in exploration.items():
+        name = found["most_anomalous_normal_class"]
+        print(f"Analiza eksploracyjna, {METHODS[method]}: najbardziej podobna do anomalii klasa normalna to {name} "
+              f"(średnie ROC-AUC {found['mean_auc_against_normal_class'][name]:.2f}).")
     return {
         "hypothesis": HYPOTHESIS, "verdict": verdict, "conclusion": conclusion,
         "summary": summary, "roc_auc_by_class": by_class_table(tables, fast),
         "knn_vs_reconstruction_error": gain,
         "knn_vs_pixel_knn": paired_gain(auc["ae_knn"], auc["pixel_knn"]),
+        "pixel_knn_vs_reconstruction_error": paired_gain(auc["pixel_knn"], auc["ae_error"]),
+        "exploratory_errors_by_normal_class": exploration,
         "best_method": best, "hardest_class_for_reconstruction_error": FASHION_NAMES[hardest],
         "mean_epochs": float(np.mean([scores["ae_epochs"] for scores in runs.values()])),
         "statistics_note": "Test Wilcoxona porównuje klasy, dla których uśredniono ziarna. Zbiory treningowe różnych "
