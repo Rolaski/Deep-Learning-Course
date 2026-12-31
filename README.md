@@ -283,7 +283,23 @@ latent space is at least 0.05 higher than that of the reconstruction error of th
   interrupted training continues where it stopped.
 - The latent size (16) and the number of neighbours (5) are fixed in advance, thresholds come from normal validation
   images, and the test set is used only for the final evaluation.
-- The notebook `src/project/mini_projekt.ipynb` runs the same code and shows the results.
+- The notebook `src/project/mini_projekt.ipynb` runs the same code and contains the saved results.
+
+**Result: hypothesis not confirmed.** Mean over 10 classes ± standard deviation over 3 seeds:
+
+| Method | ROC-AUC |
+|---|---|
+| kNN on raw pixels | **0.731 ± 0.001** |
+| autoencoder, reconstruction error | 0.698 ± 0.001 |
+| autoencoder, kNN in the latent space | 0.695 ± 0.003 |
+| denoising autoencoder, kNN in the latent space | 0.675 ± 0.015 |
+| PCA, reconstruction error | 0.665 ± 0.000 |
+| denoising autoencoder, reconstruction error | 0.658 ± 0.004 |
+
+- The latent kNN changes ROC-AUC by -0.003 (95% CI [-0.084; 0.078], Wilcoxon p = 0.72). It helps for sneakers and
+  dresses, and hurts for shirts, pullovers, and T-shirts.
+- An exploratory analysis added after the main result shows which normal classes look like anomalies: sandals for the
+  latent kNN, bags for the reconstruction error.
 
 ## 12. Written answers and report material
 

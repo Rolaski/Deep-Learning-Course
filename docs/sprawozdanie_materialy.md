@@ -2,7 +2,7 @@
 
 Wyniki, których wymagają sekcje „Do sprawozdania końcowego” w notebookach. Wszystkie liczby pochodzą z pełnego trybu (bez `--fast`), a wykresy z katalogu `outputs/`. Jeśli nie podano inaczej, wynik pochodzi z jednego uruchomienia z ziarnem 42. Powtórzenia dla innych ziaren i eksperyment z harmonogramem cosinusowym (Lab 04) wykonano osobno, poza menu labów.
 
-Tu nie ma: strony tytułowej, mini-projektu (razem z opisem jego pipeline'u, Lab 05, punkt 6), bibliografii ani oświadczenia o samodzielności i użyciu narzędzi AI.
+Sprawozdanie końcowe (poza repozytorium) zawiera wybór tych wyników oraz mini-projekt, wnioski, bibliografię i oświadczenie.
 
 **Środowisko:** Python 3.12.3, TensorFlow 2.20.0, Keras 3.15.1, PyTorch 2.8.0, scikit-learn 1.9.1, NumPy 2.5.4, NVIDIA GeForce RTX 4050 Laptop GPU (kontener Docker).
 
@@ -239,7 +239,7 @@ Latent autoenkodera nie jest wyraźnie lepszy od pikseli. Dla trzech ziaren ARI 
 
 Wynik dla dziewiątki jest lepszy od losowego, ale niższy niż 0,8–0,9 z notebooka. Błąd rekonstrukcji mierzy też złożoność obrazu. Dziewiątka przypomina znane modelowi 4 i 7, więc jest odtwarzana lepiej niż normalne cyfry 2, 5 i 8. Jedynka jest tak prosta, że model odtwarza ją dobrze, choć jej nie widział.
 
-**Propozycja usprawnienia (niesprawdzona).** Zamiast samego błędu rekonstrukcji można użyć odległości od najbliższych sąsiadów w przestrzeni latentnej zbioru treningowego. Taka miara nie zależy wprost od złożoności obrazu, która psuje wynik dla cyfry 1.
+**Propozycja usprawnienia.** Zamiast samego błędu rekonstrukcji można użyć odległości od najbliższych sąsiadów w przestrzeni latentnej zbioru treningowego. Taka miara nie zależy wprost od złożoności obrazu, która psuje wynik dla cyfry 1. Propozycję sprawdza na zbiorze Fashion-MNIST mini-projekt: średnie ROC-AUC się nie poprawiło (-0,003), a zysk zależy od klasy.
 
 ## Lab 07: VAE i GAN
 
